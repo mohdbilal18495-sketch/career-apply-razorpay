@@ -1,0 +1,11 @@
+{
+  "name": "career-apply-razorpay",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "vercel dev"
+  },
+  "dependencies": {
+    "razorpay": "^2.9.6"
+  }
+}

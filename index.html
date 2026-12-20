@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Career Apply | Find Your Next Opportunity</title>
+<style>
+:root{--navy:#10233f;--blue:#2563eb;--muted:#64748b;--line:#e2e8f0;--bg:#f5f7fb}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#172033}
+header{background:var(--navy);color:white;padding:18px max(20px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:24px;font-weight:800}header small{color:#dbeafe}
+main{max-width:1100px;margin:28px auto;padding:0 18px}.hero{background:linear-gradient(120deg,#10233f,#2563eb);color:white;border-radius:18px;padding:34px 28px;margin-bottom:22px}
+.hero h1{font-size:clamp(28px,5vw,42px);margin:0 0 10px}.hero p{margin:0;color:#dbeafe}
+.panel,.job,.formbox{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.controls{display:grid;grid-template-columns:2fr 1fr;gap:10px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;margin:6px 0 12px}
+button{background:var(--blue);color:white;border:0;border-radius:9px;padding:12px 17px;font-weight:700;cursor:pointer}button.secondary{background:#eaf0ff;color:#1d4ed8}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.job h3{margin:0 0 7px}.muted{color:var(--muted);font-size:14px}.tag{display:inline-block;background:#eff6ff;color:#1d4ed8;padding:5px 9px;border-radius:20px;font-size:12px}
+.hidden{display:none}.steps{color:var(--muted);margin-bottom:14px}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+footer{text-align:center;color:var(--muted);padding:25px}
+@media(max-width:600px){.controls{grid-template-columns:1fr}header{padding:16px 18px}}
+</style>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>\n</head>
+<body>
+<header><div class="logo">Career Apply</div><small>Find work. Build your future.</small></header>
+<main>
+<section class="hero"><h1>Find Your Next Opportunity</h1><p>Explore job roles and submit your application online.</p></section>
+<section class="panel">
+<h2>Search jobs</h2>
+<div class="controls"><input id="search" placeholder="Search job title..."><select id="category"><option>All Categories</option></select></div>
+<p class="muted" id="count"></p>
+</section>
+<section id="jobs" class="grid"></section>
+<section id="application" class="formbox hidden">
+<button class="secondary" id="back">← Back to jobs</button>
+<h2 id="formTitle">Job Application</h2><p class="steps" id="stepText">Step 1 of 3 · Personal details</p>
+<div id="step1">
+<label>Full name *</label><input id="fullName" placeholder="Enter your full name">
+<label>Mobile number *</label><input id="mobile" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number">
+<label>Email</label><input id="email" type="email" placeholder="Email address">
+<label>Current city *</label><input id="city" placeholder="City">
+<label>Full address</label><textarea id="address" rows="2" placeholder="Address"></textarea>
+<button id="next1">Continue</button>
+</div>
+<div id="step2" class="hidden">
+<div id="jobSpecific"></div>
+<label>Highest education</label><select id="education"><option>Below 10th</option><option>10th Pass</option><option>12th Pass</option><option>Graduate</option><option>Post Graduate</option><option>Diploma / ITI</option></select>
+<label>Work experience</label><select id="experience"><option>Fresher</option><option>Less than 1 year</option><option>1–3 years</option><option>3–5 years</option><option>5+ years</option></select>
+<label>Resume / document note</label><input id="documents" placeholder="Document upload will be enabled in production">
+<button class="secondary" id="prev2">Back</button> <button id="next2">Continue</button>
+</div>
+<div id="step3" class="hidden">
+<h3>Review your application</h3><div id="review" class="panel"></div>
+<label>Expected monthly salary</label><select id="salary"><option>Negotiable</option><option>₹10,000–₹15,000</option><option>₹15,000–₹20,000</option><option>₹20,000–₹30,000</option><option>₹30,000+</option></select>
+<label>Availability</label><select id="availability"><option>Immediately</option><option>Within 7 days</option><option>Within 15 days</option><option>After 30 days</option></select>
+<div class="panel"><strong>Application fee: ₹21</strong><p class="muted">You will be redirected to Razorpay's secure checkout to complete the payment. Your application will be confirmed only after the server verifies the payment.</p></div>
+<p id="paymentStatus" class="muted" role="status"></p>
+<button class="secondary" id="prev3">Back</button> <button id="submit" type="button">Pay ₹21 & Submit Application</button>
+</div>
+<div id="done" class="hidden">
+<h2>Thank You for Applying!</h2>
+<h3>Your application has been received.</h3>
+<p><strong>You will be contacted soon by our team.</strong></p>
+<p class="muted">Your payment was verified by the server. Please keep your payment confirmation for your records.</p>
+<button id="restart">Browse more jobs</button>
+</div>
+</section>
+</main>
+<footer>Career Apply · Demo website starter</footer>
+<script>
+const groups={
+"Driving & Transport":["Home Driver","Cab Driver","Commercial Driver","Delivery Driver","Truck Driver","Bus Driver","Personal Driver"],
+"Automobile & Mechanics":["Car Mechanic","Car Technician","Automobile Electrician","Car Washing & Detailing","Bike Mechanic","Vehicle Service Advisor"],
+"Home Services":["Home Service Worker","Electrician","Plumber","AC Technician","Housekeeping Staff","Cook / Chef","Caretaker","Gardener"],
+"Security & Retail":["Security Guard","Gatekeeper / Gateman","Shop Worker","Cashier","Storekeeper","Sales Executive"],
+"Office & Management":["Office Assistant","Manager","Accountant","Receptionist","HR Executive","HR Manager","Operations Manager","Project Manager"],
+"Technology & Digital":["Software Developer / Engineer","Data Analyst / Scientist","Digital Marketer","Graphic Designer","UI/UX Designer","Cybersecurity Analyst","Video Editor"],
+"Business & Finance":["Chartered Accountant (CA)","Financial Analyst","Sales Manager"],
+"Creative & Media":["Content Writer / Copywriter","Journalist / Reporter","Photographer / Videographer","Interior Designer"],
+"Healthcare & Education":["Doctor","Nurse / Healthcare Worker","Pharmacist","Teacher / Professor"],
+"Government & Professional":["Civil / Mechanical Engineer","IAS / IPS / Civil Services","Bank PO","Lawyer","Hotel Manager"]
+};
+let selectedJob="",selectedGroup="";
+const cat=document.getElementById('category'),jobs=document.getElementById('jobs'),search=document.getElementById('search');
+Object.keys(groups).forEach(g=>cat.add(new Option(g,g)));
+function render(){jobs.innerHTML='';let q=search.value.toLowerCase(),c=cat.value,n=0;Object.entries(groups).forEach(([g,list])=>list.forEach(j=>{if((c==='All Categories'||c===g)&&j.toLowerCase().includes(q)){n++;let card=document.createElement('article');card.className='job';card.innerHTML=`<span class="tag">${g}</span><h3>${j}</h3><p class="muted">Explore this role and submit your interest.</p><button>View application</button>`;card.querySelector('button').onclick=()=>openForm(j,g);jobs.append(card)}}));document.getElementById('count').textContent=n+' job roles shown';}
+function openForm(j,g){selectedJob=j;selectedGroup=g;document.getElementById('formTitle').textContent=j+' Application';document.getElementById('application').classList.remove('hidden');document.getElementById('jobs').classList.add('hidden');document.querySelector('.panel').classList.add('hidden');document.getElementById('jobSpecific').innerHTML='';if(/Mechanic|Technician|Automobile Electrician/.test(j)){document.getElementById('jobSpecific').innerHTML='<label>Preferred vehicle company</label><select id="brand">'+["Maruti Suzuki","Hyundai","Tata Motors","Mahindra","Toyota","Kia","Honda","MG","Renault","Nissan","Volkswagen","Skoda","Jeep","Citroën","Mercedes-Benz","BMW","Audi","Volvo","BYD","Other"].map(x=>`<option>${x}</option>`).join('')+'</select>'}if(/Driver/.test(j)){document.getElementById('jobSpecific').innerHTML='<label>Driving licence available?</label><select id="licence"><option>Yes</option><option>No</option></select><label>Vehicle experience</label><select id="vehicle"><option>Both manual and automatic</option><option>Manual</option><option>Automatic</option></select>'}if(j==='Security Guard'){document.getElementById('jobSpecific').innerHTML='<label>Preferred duty shift</label><select id="guardShift"><option>Day</option><option>Night</option><option>Rotational</option></select><label>Security training completed?</label><select id="training"><option>No</option><option>Yes</option></select>'}showStep(1);window.scrollTo(0,0)}
+function showStep(s){[1,2,3].forEach(i=>document.getElementById('step'+i).classList.toggle('hidden',i!==s));document.getElementById('done').classList.add('hidden');document.getElementById('stepText').textContent=`Step ${s} of 3 · ${['Personal details','Qualification & role details','Review & final step'][s-1]}`}
+document.getElementById('back').onclick=()=>{document.getElementById('application').classList.add('hidden');document.getElementById('jobs').classList.remove('hidden');document.querySelector('.panel').classList.remove('hidden')};
+document.getElementById('next1').onclick=()=>{if(!fullName.value.trim()||!/^\\d{10}$/.test(mobile.value)||!city.value.trim()){alert('Please enter name, valid 10-digit mobile number and city.');return}showStep(2)};
+document.getElementById('prev2').onclick=()=>showStep(1);
+document.getElementById('next2').onclick=()=>{review.innerHTML=`<p><b>Job:</b> ${selectedJob}</p><p><b>Name:</b> ${fullName.value}</p><p><b>Mobile:</b> ${mobile.value}</p><p><b>City:</b> ${city.value}</p><p><b>Education:</b> ${education.value}</p><p><b>Experience:</b> ${experience.value}</p>`;showStep(3)};
+document.getElementById('prev3').onclick=()=>showStep(2);
+async function startRazorpayPayment(){
+  const button=document.getElementById('submit');
+  const status=document.getElementById('paymentStatus');
+  button.disabled=true; status.textContent='Creating secure payment order…';
+  try {
+    const orderResponse=await fetch('/api/create-order',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({amount:2100,currency:'INR'})
+    });
+    const order=await orderResponse.json();
+    if(!orderResponse.ok) throw new Error(order.error||'Unable to create payment order.');
+    if(!window.Razorpay) throw new Error('Razorpay Checkout could not be loaded. Please check your connection and try again.');
+
+    const options={
+      key:order.key_id,
+      amount:order.amount,
+      currency:order.currency,
+      name:'Career Apply',
+      description:'Job application fee',
+      order_id:order.order_id,
+      prefill:{name:fullName.value.trim(),email:email.value.trim(),contact:mobile.value.trim()},
+      notes:{job_title:selectedJob},
+      theme:{color:'#2563eb'},
+      handler:async function(response){
+        status.textContent='Verifying payment securely…';
+        try {
+          const verifyResponse=await fetch('/api/verify-payment',{
+            method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({
+              razorpay_payment_id:response.razorpay_payment_id,
+              razorpay_order_id:response.razorpay_order_id,
+              razorpay_signature:response.razorpay_signature
+            })
+          });
+          const verification=await verifyResponse.json();
+          if(!verifyResponse.ok||!verification.verified) throw new Error(verification.error||'Payment verification failed. Please contact support before retrying.');
+          const data={
+            job:selectedJob,name:fullName.value.trim(),mobile:mobile.value.trim(),
+            email:email.value.trim(),city:city.value.trim(),address:address.value.trim(),
+            education:education.value,experience:experience.value,salary:salary.value,
+            availability:availability.value,paymentId:response.razorpay_payment_id,
+            paymentStatus:'verified',createdAt:new Date().toISOString()
+          };
+          const old=JSON.parse(localStorage.getItem('careerApplyDemo')||'[]');
+          old.push(data);localStorage.setItem('careerApplyDemo',JSON.stringify(old));
+          [1,2,3].forEach(i=>document.getElementById('step'+i).classList.add('hidden'));
+          document.getElementById('done').classList.remove('hidden');
+          document.getElementById('stepText').textContent='Application submitted';
+          status.textContent='';
+        } catch(err) { status.textContent=err.message; }
+        finally { button.disabled=false; }
+      },
+      modal:{ondismiss:function(){status.textContent='Payment was cancelled. Your application has not been submitted.';button.disabled=false;}}
+    };
+    const checkout=new Razorpay(options);
+    checkout.on('payment.failed',function(event){
+      const message=event&&event.error&&event.error.description?event.error.description:'Payment failed. Please try again.';
+      status.textContent=message;button.disabled=false;
+    });
+    checkout.open();
+    status.textContent='Complete payment in the Razorpay window.';
+  } catch(err) {
+    status.textContent=err.message||'Something went wrong. Please try again.';
+    button.disabled=false;
+  }
+}
+document.getElementById('submit').onclick=startRazorpayPayment;
+document.getElementById('restart').onclick=()=>{document.getElementById('application').classList.add('hidden');document.getElementById('jobs').classList.remove('hidden');document.querySelector('.panel').classList.remove('hidden')};
+search.oninput=render;cat.onchange=render;render();
+</script>
+</body></html>
